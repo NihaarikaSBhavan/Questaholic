@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  password      String?
+  image         String?
+  coinBalance   Int       @default(0)
+  interests     Interest[]
+  quests        Quest[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Interest {
+  id      String @id @default(cuid())
+  name    String @unique
+  users   User[]
+}
+
+model Quest {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  rewardCoins Int
+  status      String   @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED
+  weekNumber  Int
+  year        Int
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  steps       Step[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Step {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  isCompleted Boolean  @default(false)
+  dayNumber   Int      // 1-7
+  questId     String
+  quest       Quest    @relation(fields: [questId], references: [id])
+}
